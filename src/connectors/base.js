@@ -15,12 +15,3 @@ export class BaseConnector {
     throw new Error('listJobs não implementado');
   }
 }
-export class BaseConnector {
-  get platform() {
-    throw new Error('platform não implementado');
-  }
-
-  async listJobs(_source) {
-    throw new Error('listJobs não implementado');
-  }
-}
