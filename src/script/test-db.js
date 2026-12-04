@@ -23,3 +23,4 @@ const res = await query(
 console.log(res.rows);
 
 await closePool();
+//src/script/test-persist.js

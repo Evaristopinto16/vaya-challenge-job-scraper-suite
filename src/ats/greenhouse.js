@@ -30,4 +30,4 @@ export class GreenhouseConnector extends BaseConnector {
       })
     );
   }
-}
+} //src/db/migrations/003_fetch_failures.sql
