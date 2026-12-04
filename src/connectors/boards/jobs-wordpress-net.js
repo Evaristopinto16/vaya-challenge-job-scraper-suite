@@ -29,23 +29,16 @@ export class JobsWordPressNetConnector extends BaseConnector {
     $('.job-card').each((_, el) => {
       const $el = $(el);
 
-      let link = $el.find('a').first().attr('href')
+      // Link APENAS dentro do card — nunca subir para o pai.
+      let link = $el.attr('href')
+        || $el.find('.job-card__title a').attr('href')
+        || $el.find('a').first().attr('href')
         || $el.attr('data-href')
         || $el.find('[data-href]').attr('data-href');
 
       if (!link) {
-        const $parent = $el.parent();
-        if ($parent.is('a')) {
-          link = $parent.attr('href');
-        } else {
-          link = $parent.find('a').first().attr('href');
-        }
-      }
-
-      if (!link) {
         console.warn('--- card sem link ---');
-        console.warn('card:', $el.html()?.slice(0, 200));
-        console.warn('parent:', $el.parent().html()?.slice(0, 400));
+        console.warn('card:', $el.html()?.slice(0, 300));
         return;
       }
 
