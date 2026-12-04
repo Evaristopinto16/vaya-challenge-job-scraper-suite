@@ -4,8 +4,8 @@ const c = new WpJobManagerConnector();
 
 // Substitua por um board real que use WP Job Manager
 const jobs = await c.listJobs({
-  url: 'https://remoteok.com/remote-jobs', // exemplo — ajuste se não for WPJM
-  companyName: 'RemoteOK',
+  url: 'https://jobs.wordpress.net/',
+  companyName: 'WordPress Jobs',
 });
 
 console.log(`Total: ${jobs.length}`);
