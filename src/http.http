@@ -1,0 +1,20 @@
+# Health
+ http://localhost:3000/health
+
+# Stats
+curl -s http://localhost:3000/stats
+
+# Busca por keyword
+curl -s "http://localhost:3000/jobs?q=engineer&limit=3" | jq
+
+# Filtro por empresa
+curl -s "http://localhost:3000/jobs?company=stripe&limit=3" | jq
+
+# Filtro por localização
+curl -s "http://localhost:3000/jobs?location=remote&limit=3" | jq
+
+# Filtro por plataforma + status
+curl -s "http://localhost:3000/jobs?platform=jobs-wordpress-net&status=open" | jq
+
+# Paginação
+curl -s "http://localhost:3000/jobs?page=2&limit=5" | jq '.pagination'
