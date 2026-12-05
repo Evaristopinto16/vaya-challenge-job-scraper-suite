@@ -1,16 +1,31 @@
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
+import fastifyStatic from '@fastify/static';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
 import jobsRoutes from './routes/jobs.js';
 import healthRoutes from './routes/health.js';
 import statsRoutes from './routes/stats.js';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
 
 export function buildServer() {
   const app = Fastify({ logger: true });
 
   app.register(cors, { origin: true });
+
+  // API
   app.register(healthRoutes);
   app.register(statsRoutes);
   app.register(jobsRoutes, { prefix: '/jobs' });
+
+  // Em produção, serve o build do Vite
+  if (process.env.NODE_ENV === 'production') {
+    app.register(fastifyStatic, {
+      root: join(__dirname, '../../frontend/dist'),
+      prefix: '/',
+    });
+  }
 
   return app;
 }
