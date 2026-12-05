@@ -16,9 +16,11 @@ export class JobsWordPressNetConnector extends BaseConnector {
     try {
       await page.goto(source.url, { waitUntil: 'domcontentloaded', timeout: 60000 });
       await page.waitForSelector('.job-card', { timeout: 15000 }).catch(() => {});
-      return await page.content();
+      return await page.content(); 
     } finally {
+
       await page.close();
+      
     }
   }
 
