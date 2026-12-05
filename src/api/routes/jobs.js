@@ -52,7 +52,7 @@ export default async function jobsRoutes(app) {
     params.push(limit, offset);
     const dataRes = await query(
       `SELECT id, source_platform, source_url, apply_url, title, company,
-              location, salary_raw, employment_type, remote, posted_at,
+              description, location, salary_raw, employment_type, remote, posted_at,
               status, first_seen_at, last_checked_at
        FROM jobs
        ${whereSql}
@@ -70,6 +70,16 @@ export default async function jobsRoutes(app) {
         pages: Math.ceil(total / limit),
       },
     };
+  });
+
+  app.get('/groups', async () => {
+    const { rows } = await query(`
+      SELECT canonical_id, count(*)::int AS duplicates
+      FROM jobs
+      WHERE canonical_id IS NOT NULL
+      GROUP BY canonical_id
+    `);
+    return { groups: rows };
   });
 
   app.get('/:id', async (req, reply) => {
