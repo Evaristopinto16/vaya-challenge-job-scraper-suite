@@ -1,8 +1,7 @@
-import { useState, useEffect } from 'react';
-import { motion, useAnimation, useInView } from 'framer-motion';
-import { useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { motion, useInView } from 'framer-motion';
+import { fetchStats, fetchJobs } from '../api.js';
 
-// Componente de Contador Animado
 function AnimatedNumber({ value }) {
   const [displayValue, setDisplayValue] = useState(0);
   const ref = useRef(null);
@@ -13,9 +12,6 @@ function AnimatedNumber({ value }) {
     let start = 0;
     const end = parseInt(value, 10);
     if (start === end) return;
-    let totalMiliseconds = 2000;
-    let incrementTime = (totalMiliseconds / end) * 10;
-    
     let timer = setInterval(() => {
       start += Math.ceil(end / 100);
       if (start >= end) {
@@ -25,7 +21,6 @@ function AnimatedNumber({ value }) {
         setDisplayValue(start);
       }
     }, 20);
-
     return () => clearInterval(timer);
   }, [value, isInView]);
 
@@ -37,29 +32,16 @@ export default function LandingPage({ onStartSearch }) {
   const [latestJobs, setLatestJobs] = useState([]);
 
   useEffect(() => {
-    // Puxa as estatísticas reais
-    fetch('/stats').then(r => r.json()).then(data => {
+    fetchStats().then(data => {
       const total = data.byStatus.reduce((acc, s) => acc + s.count, 0);
       const platforms = data.byPlatform.length;
       setStats({ total, platforms });
-    });
+    }).catch(console.error);
 
-    // Puxa as últimas vagas adicionadas (Live Feed)
-    fetch('/jobs?limit=5&sort=first_seen_at:desc')
-      .then(r => r.json())
-      .then(data => setLatestJobs(data.data || []))
-      .catch(console.error);
+    fetchJobs({ limit: 5 }).then(data => {
+      setLatestJobs(data.data || []);
+    }).catch(console.error);
   }, []);
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: { staggerChildren: 0.1 } }
-  };
-
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: { y: 0, opacity: 1, transition: { duration: 0.5, ease: "easeOut" } }
-  };
 
   return (
     <div className="landing-page-live">
@@ -145,9 +127,8 @@ export default function LandingPage({ onStartSearch }) {
 
       {/* STATS BANNER */}
       <motion.div 
-        variants={containerVariants} 
-        initial="hidden" 
-        whileInView="visible" 
+        initial={{ opacity: 0, y: 40 }} 
+        whileInView={{ opacity: 1, y: 0 }} 
         viewport={{ once: true }}
         className="stats-banner-live"
       >

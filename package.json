@@ -18,9 +18,10 @@
   "scripts": {
     "test:wp-net": "node tests/test-jobs-wp-net-playwright.js",
     "persist:wp-net": "node tests/persist-jobs-wp-net.test.js",
-    "worker": "node script/start-worker.js",
+    "worker": "node src/script/start-worker.js",
     "api": "node src/script/start-api.js",
-    "dedupe": "node script/run-dedupe.js"
+    "dedupe": "node src/script/run-dedupe.js",
+    "start": "node src/script/start-api.js"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.3.1",
