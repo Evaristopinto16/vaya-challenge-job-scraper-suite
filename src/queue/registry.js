@@ -1,10 +1,15 @@
+
 import { GreenhouseConnector } from '../connectors/ats/greenhouse.js';
 import { LeverConnector } from '../connectors/ats/lever.js';
+import { AshbyConnector } from '../connectors/ats/ashby.js';
+import { WorkableConnector } from '../connectors/ats/workable.js';
 import { JobsWordPressNetConnector } from '../connectors/boards/jobs-wordpress-net.js';
 
 export const connectors = {
   greenhouse: GreenhouseConnector,
   lever: LeverConnector,
+  ashby: AshbyConnector,
+  workable: WorkableConnector,
   'jobs-wordpress-net': JobsWordPressNetConnector,
 };
 
