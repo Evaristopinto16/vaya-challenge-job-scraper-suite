@@ -3,13 +3,18 @@ import { connection, QUEUE_NAME } from './connection.js';
 
 export const queue = new Queue(QUEUE_NAME, { connection });
 
-// Fontes que o agendador vai rodar periodicamente
 export const SOURCES = [
   {
     platform: 'greenhouse',
     companyName: 'Stripe',
     source: { token: 'stripe', companyName: 'Stripe' },
-    every: 6 * 60 * 60 * 1000, // 6h
+    every: 6 * 60 * 60 * 1000,
+  },
+  {
+    platform: 'lever',
+    companyName: 'Spotify',
+    source: { token: 'spotify', companyName: 'Spotify' },
+    every: 6 * 60 * 60 * 1000,
   },
   {
     platform: 'jobs-wordpress-net',
@@ -31,6 +36,6 @@ export async function scheduleAll() {
         removeOnFail: 100,
       }
     );
-    console.log(`[scheduler] agendado ${s.platform} / ${s.companyName} a cada ${s.every / 3600000}h`);
+    console.log(`[scheduler] agendado ${s.platform} / ${s.companyName}`);
   }
 }
