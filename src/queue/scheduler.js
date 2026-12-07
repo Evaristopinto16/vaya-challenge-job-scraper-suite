@@ -9,6 +9,7 @@ export const SOURCES = [
   { platform: 'ashby', companyName: 'OpenAI', source: { token: 'openai', companyName: 'OpenAI' }, every: 6 * 60 * 60 * 1000 },
   { platform: 'workable', companyName: 'Hugging Face', source: { token: 'huggingface', companyName: 'Hugging Face' }, every: 6 * 60 * 60 * 1000 },
   { platform: 'smartrecruiters', companyName: 'Bosch', source: { token: 'BoschGroup', companyName: 'Bosch' }, every: 6 * 60 * 60 * 1000 },
+  { platform: 'recruitee', companyName: 'bunq', source: { token: 'bunq', companyName: 'bunq' }, every: 6 * 60 * 60 * 1000 },
   { platform: 'jobartis', companyName: 'Jobartis', source: { maxPages: 2, companyName: 'Jobartis' }, every: 6 * 60 * 60 * 1000 },
   { platform: 'kambawork', companyName: 'KambaWork', source: { companyName: 'KambaWork' }, every: 6 * 60 * 60 * 1000 },
   { platform: 'angoemprego', companyName: 'Ango Emprego', source: { maxJobs: 36, companyName: 'Ango Emprego' }, every: 6 * 60 * 60 * 1000 },
