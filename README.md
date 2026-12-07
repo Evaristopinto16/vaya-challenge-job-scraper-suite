@@ -1,4 +1,3 @@
-cat > README.md << 'EOF'
 # Job Board Indexer
 
 A continuously updated, searchable index of job listings across applicant tracking systems (ATS) and job board platforms. Built for the Vaya "Build a Job Board Indexer" challenge.
