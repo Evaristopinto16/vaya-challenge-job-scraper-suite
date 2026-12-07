@@ -1,16 +1,19 @@
-
 import { GreenhouseConnector } from '../connectors/ats/greenhouse.js';
 import { LeverConnector } from '../connectors/ats/lever.js';
 import { AshbyConnector } from '../connectors/ats/ashby.js';
 import { WorkableConnector } from '../connectors/ats/workable.js';
+import { SmartRecruitersConnector } from '../connectors/ats/smartrecruiters.js';
 import { JobsWordPressNetConnector } from '../connectors/boards/jobs-wordpress-net.js';
+import { JobartisConnector } from '../connectors/boards/jobartis.js';
 
 export const connectors = {
   greenhouse: GreenhouseConnector,
   lever: LeverConnector,
   ashby: AshbyConnector,
   workable: WorkableConnector,
+  smartrecruiters: SmartRecruitersConnector,
   'jobs-wordpress-net': JobsWordPressNetConnector,
+  jobartis: JobartisConnector,
 };
 
 export function getConnector(platform) {
