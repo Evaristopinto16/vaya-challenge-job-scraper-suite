@@ -11,7 +11,7 @@ export const SOURCES = [
   { platform: 'smartrecruiters', companyName: 'Bosch', source: { token: 'BoschGroup', companyName: 'Bosch' }, every: 6 * 60 * 60 * 1000 },
   { platform: 'recruitee', companyName: 'bunq', source: { token: 'bunq', companyName: 'bunq' }, every: 6 * 60 * 60 * 1000 },
   { platform: 'recruitee', companyName: 'Channable', source: { token: 'channable', companyName: 'Channable' }, every: 6 * 60 * 60 * 1000 },
-  { platform: 'recruitee', companyName: 'Tellent', source: { token: 'tellent', companyName: 'Tellent' }, every: 6 * 60 * 60 * 1000 },
+  { platform: 'recruitee', companyName: 'Vandebron', source: { token: 'vandebron', companyName: 'Vandebron' }, every: 6 * 60 * 60 * 1000 },
   { platform: 'jobartis', companyName: 'Jobartis', source: { maxPages: 2, companyName: 'Jobartis' }, every: 6 * 60 * 60 * 1000 },
   { platform: 'kambawork', companyName: 'KambaWork', source: { companyName: 'KambaWork' }, every: 6 * 60 * 60 * 1000 },
   { platform: 'angoemprego', companyName: 'Ango Emprego', source: { maxJobs: 36, companyName: 'Ango Emprego' }, every: 6 * 60 * 60 * 1000 },
