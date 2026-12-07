@@ -10,6 +10,7 @@ export const SOURCES = [
   { platform: 'workable', companyName: 'Hugging Face', source: { token: 'huggingface', companyName: 'Hugging Face' }, every: 6 * 60 * 60 * 1000 },
   { platform: 'smartrecruiters', companyName: 'Bosch', source: { token: 'BoschGroup', companyName: 'Bosch' }, every: 6 * 60 * 60 * 1000 },
   { platform: 'jobartis', companyName: 'Jobartis', source: { maxPages: 2, companyName: 'Jobartis' }, every: 6 * 60 * 60 * 1000 },
+  { platform: 'kambawork', companyName: 'KambaWork', source: { companyName: 'KambaWork' }, every: 6 * 60 * 60 * 1000 },
   { platform: 'jobs-wordpress-net', companyName: 'WordPress Jobs', source: { url: 'https://jobs.wordpress.net/', companyName: 'WordPress Jobs' }, every: 6 * 60 * 60 * 1000 },
 ];
 

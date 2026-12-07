@@ -5,6 +5,7 @@ import { WorkableConnector } from '../connectors/ats/workable.js';
 import { SmartRecruitersConnector } from '../connectors/ats/smartrecruiters.js';
 import { JobsWordPressNetConnector } from '../connectors/boards/jobs-wordpress-net.js';
 import { JobartisConnector } from '../connectors/boards/jobartis.js';
+import { KambaWorkConnector } from '../connectors/boards/kambawork.js';
 
 export const connectors = {
   greenhouse: GreenhouseConnector,
@@ -14,6 +15,7 @@ export const connectors = {
   smartrecruiters: SmartRecruitersConnector,
   'jobs-wordpress-net': JobsWordPressNetConnector,
   jobartis: JobartisConnector,
+  kambawork: KambaWorkConnector,
 };
 
 export function getConnector(platform) {
