@@ -50,11 +50,140 @@ body {
 }
 
 /* =========================================
-   LANDING PAGE (O Visual Startups)
+   SECÇÕES ADICIONAIS DA LANDING PAGE
    ========================================= */
-.landing-page-live {
-  position: relative; min-height: 100vh; padding: 80px 24px;
-  overflow: hidden; background: #FAFAFA;
+
+.section-header {
+  max-width: 800px;
+  margin: 0 auto 48px;
+  text-align: center;
+}
+.section-tag {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--highlight);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+.section-header h2 {
+  font-size: 36px;
+  font-weight: 800;
+  margin: 0 0 16px;
+  letter-spacing: -1px;
+}
+.section-header p {
+  font-size: 18px;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+/* COMO FUNCIONA */
+.how-it-works {
+  max-width: 1200px;
+  margin: 80px auto;
+  padding: 0 24px;
+}
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+.step-card {
+  background: white;
+  padding: 32px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+}
+.step-icon {
+  width: 40px;
+  height: 40px;
+  background: #F3F4F6;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 18px;
+  margin-bottom: 16px;
+  color: var(--highlight);
+}
+.step-card h3 {
+  font-size: 20px;
+  margin: 0 0 8px;
+}
+.step-card p {
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* PREÇOS */
+.pricing-preview {
+  background: linear-gradient(135deg, #F9FAFB 0%, #E5E7EB 100%);
+  padding: 80px 24px;
+  text-align: center;
+}
+.pricing-content {
+  max-width: 700px;
+  margin: 0 auto;
+}
+.pricing-content h2 {
+  font-size: 36px;
+  font-weight: 800;
+  margin: 0 0 16px;
+}
+.pricing-content p {
+  font-size: 18px;
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+.pricing-badges {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.pricing-badges .badge {
+  background: white;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  color: var(--text-main);
+}
+
+/* FAQ */
+.faq-section {
+  max-width: 800px;
+  margin: 80px auto;
+  padding: 0 24px;
+}
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.faq-item {
+  background: white;
+  padding: 24px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+.faq-item h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+.faq-item p {
+  color: var(--text-muted);
+  margin: 0;
+  line-height: 1.5;
 }
 .glow-bg { position: absolute; border-radius: 50%; filter: blur(100px); z-index: 0; opacity: 0.3; }
 .glow-1 { width: 600px; height: 600px; background: #E86A61; top: -200px; left: -200px; }
