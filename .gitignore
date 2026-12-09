@@ -11,3 +11,4 @@ local_cache/
 dump_jobs.sql
 dump_jobs_clean.sql
 jobs.csv
+.env

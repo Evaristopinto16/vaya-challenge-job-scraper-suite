@@ -1,33 +1,33 @@
-import { query } from '../../db/pool.js';
-
 export default async function geoRoutes(app) {
-  app.get('/', async (req) => {
-    // 1. Obtém o IP do visitante (Fastify já resolve o IP real se trustProxy estiver configurado)
-    const ip = req.ip;
+  app.get('/', async (req, reply) => {
+    // Desativa a cache (evita o 304)
+    reply.header('Cache-Control', 'no-store, no-cache, must-revalidate');
+    reply.header('Pragma', 'no-cache');
+    reply.header('Expires', '0');
 
-    // 2. Se for localhost (desenvolvimento), devolve um fallback
-    if (ip === '127.0.0.1' || ip === '::1' || ip.startsWith('192.168.')) {
-      return { country: 'AO', city: 'Luanda', source: 'fallback' };
+    const ip = req.query.ip || req.ip;
+
+    // Se for localhost/privado, devolve null
+    if (!ip || ip === '127.0.0.1' || ip === '::1' || ip.startsWith('192.168.') || ip.startsWith('10.')) {
+      return { city: null, country: null, country_code: null, source: 'localhost' };
     }
 
     try {
-      // 3. Usa o ipapi.co para obter a localização
       const res = await fetch(`https://ipapi.co/${ip}/json/`, {
         headers: { 'User-Agent': 'ZeroCunha/1.0' },
       });
-
-      if (!res.ok) throw new Error('ipapi falhou');
+      if (!res.ok) throw new Error(`ipapi HTTP ${res.status}`);
 
       const data = await res.json();
       return {
-        country: data.country_code || null,
         city: data.city || null,
+        country: data.country_name || null,
+        country_code: data.country_code || null,
         source: 'ipapi',
       };
     } catch (err) {
-      // 4. Fallback: se a API falhar, devolve Angola (ou null)
       console.error('[geo] erro:', err.message);
-      return { country: 'AO', city: 'Luanda', source: 'fallback' };
+      return { city: null, country: null, country_code: null, source: 'error' };
     }
   });
 }

@@ -19,21 +19,28 @@ export default function SearchPage() {
     setFilters(prev => ({ ...prev, [key]: value }));
     setPage(1);
   };
+useEffect(() => {
+  const API_URL = import.meta.env.VITE_API_URL || '';
 
-    useEffect(() => {
-    const API_URL = import.meta.env.VITE_API_URL || '';
-    fetch(`${API_URL}/geo`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.city) {
-          setGeoLocation(data.city); // Ex: "Luanda"
-          // Aplica o filtro automaticamente
-          setFilters((prev) => ({ ...prev, location: data.city }));
-        }
-      })
-      .catch((err) => console.error('[geo] erro:', err));
-  }, []);
-
+  fetch('https://api.ipify.org?format=json')
+    .then(res => res.json())
+    .then(ipData => {
+      console.log('[geo] IP público:', ipData.ip);
+      return fetch(`${API_URL}/geo?ip=${ipData.ip}`, { cache: 'no-store' });
+    })
+    .then(res => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    })
+    .then(data => {
+      console.log('[geo] resposta do backend:', data);
+      if (data.city) {
+        setGeoLocation(data.city);
+        setFilters(prev => ({ ...prev, location: data.city }));
+      }
+    })
+    .catch(err => console.error('[geo] erro:', err));
+}, []);
     useEffect(() => {
     setLoading(true);
     setError(null);
@@ -65,7 +72,7 @@ export default function SearchPage() {
             <button onClick={() => handleQuickFilter('platform', 'jobs-wordpress-net')}>WordPress</button>
           </div>
         </div>
-        
+
         <div className="list-header">
   <span>{pagination ? `${pagination.total} vagas` : '...'}</span>
   {geoLocation && (

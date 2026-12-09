@@ -8,6 +8,9 @@ export default defineConfig({
       '/jobs': 'http://localhost:3000',
       '/stats': 'http://localhost:3000',
       '/health': 'http://localhost:3000',
+      '/users': 'http://localhost:3000',
+      '/geo': 'http://localhost:3000',          // ← NOVO
+      '/recommendations': 'http://localhost:3000',
     },
   },
 });
