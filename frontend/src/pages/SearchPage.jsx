@@ -12,6 +12,7 @@ export default function SearchPage() {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [geoLocation, setGeoLocation] = useState(null); // Novo estado
   const limit = 20;
 
   const handleQuickFilter = (key, value) => {
@@ -19,7 +20,21 @@ export default function SearchPage() {
     setPage(1);
   };
 
-  useEffect(() => {
+    useEffect(() => {
+    const API_URL = import.meta.env.VITE_API_URL || '';
+    fetch(`${API_URL}/geo`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.city) {
+          setGeoLocation(data.city); // Ex: "Luanda"
+          // Aplica o filtro automaticamente
+          setFilters((prev) => ({ ...prev, location: data.city }));
+        }
+      })
+      .catch((err) => console.error('[geo] erro:', err));
+  }, []);
+
+    useEffect(() => {
     setLoading(true);
     setError(null);
     fetchJobs({ ...filters, page, limit })
@@ -30,7 +45,7 @@ export default function SearchPage() {
       })
       .catch((err) => {
         console.error(err);
-        setError('Não foi possível carregar as vagas. A API pode estar a acordar (cold start). Tenta recarregar.');
+        setError('Não foi possível carregar as vagas. Tenta novamente.');
       })
       .finally(() => setLoading(false));
   }, [filters, page]);
@@ -50,10 +65,23 @@ export default function SearchPage() {
             <button onClick={() => handleQuickFilter('platform', 'jobs-wordpress-net')}>WordPress</button>
           </div>
         </div>
-
+        
         <div className="list-header">
-          <span>{pagination ? `${pagination.total} vagas` : '...'}</span>
-        </div>
+  <span>{pagination ? `${pagination.total} vagas` : '...'}</span>
+  {geoLocation && (
+    <span className="geo-badge">
+      📍 Perto de: {geoLocation}
+      <button onClick={() => {
+        setGeoLocation(null);
+        setFilters((prev) => {
+          const newFilters = { ...prev };
+          delete newFilters.location;
+          return newFilters;
+        });
+      }}>✕</button>
+    </span>
+  )}
+</div>
 
         {loading ? (
           <div className="skeleton-list">

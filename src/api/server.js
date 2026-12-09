@@ -6,15 +6,16 @@ import { dirname, join } from 'node:path';
 import jobsRoutes from './routes/jobs.js';
 import healthRoutes from './routes/health.js';
 import statsRoutes from './routes/stats.js';
+import geoRoutes from './routes/geo.js';
 import recommendationsRoutes from './routes/recommendations.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 export function buildServer() {
-  const app = Fastify({ logger: true });
+  const app = Fastify({ logger: true, trustProxy: true });
 
   app.register(cors, { origin: true });
-
+  app.register(geoRoutes, { prefix: '/geo' });  
   app.register(healthRoutes);
   app.register(statsRoutes);
   app.register(jobsRoutes, { prefix: '/jobs' });
