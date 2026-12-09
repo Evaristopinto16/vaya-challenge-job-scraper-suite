@@ -24,20 +24,32 @@ useEffect(() => {
 
   fetch('https://api.ipify.org?format=json')
     .then(res => res.json())
-    .then(ipData => {
-      console.log('[geo] IP público:', ipData.ip);
-      return fetch(`${API_URL}/geo?ip=${ipData.ip}`, { cache: 'no-store' });
-    })
-    .then(res => {
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    })
+    .then(ipData => fetch(`${API_URL}/geo?ip=${ipData.ip}`, { cache: 'no-store' }))
+    .then(res => res.json())
     .then(data => {
-      console.log('[geo] resposta do backend:', data);
-      if (data.city) {
-        setGeoLocation(data.city);
-        setFilters(prev => ({ ...prev, location: data.city }));
-      }
+      if (!data.city) return;
+
+      // 1. Tenta filtrar pela cidade
+      fetchJobs({ location: data.city, limit: 1 })
+        .then(res => {
+          if (res.pagination.total > 0) {
+            // Há vagas na cidade → aplica o filtro
+            setGeoLocation(data.city);
+            setFilters(prev => ({ ...prev, location: data.city }));
+          } else if (data.country) {
+            // Não há vagas na cidade → tenta o país
+            fetchJobs({ location: data.country, limit: 1 })
+              .then(res2 => {
+                if (res2.pagination.total > 0) {
+                  setGeoLocation(data.country);
+                  setFilters(prev => ({ ...prev, location: data.country }));
+                } else {
+                  // Não há vagas no país → mostra todas
+                  setGeoLocation(null);
+                }
+              });
+          }
+        });
     })
     .catch(err => console.error('[geo] erro:', err));
 }, []);
