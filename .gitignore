@@ -8,3 +8,6 @@ node_modules/
 /playwright/.cache/
 /playwright/.auth/
 local_cache/
+dump_jobs.sql
+dump_jobs_clean.sql
+jobs.csv
