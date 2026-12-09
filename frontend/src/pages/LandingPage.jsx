@@ -27,7 +27,7 @@ function AnimatedNumber({ value }) {
   return <span ref={ref}>{displayValue.toLocaleString('pt-BR')}</span>;
 }
 
-export default function LandingPage({ onStartSearch }) {
+export default function LandingPage({ onStartSearch, onGetPremium }) {
   const [stats, setStats] = useState({ total: 0, platforms: 0, companies: 0 });
   const [latestJobs, setLatestJobs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -36,8 +36,7 @@ export default function LandingPage({ onStartSearch }) {
     fetchStats().then(data => {
       const total = data.byStatus.reduce((acc, s) => acc + s.count, 0);
       const platforms = data.byPlatform.length;
-      // Estimativa de empresas (podes trocar por uma query real se tiveres)
-      const companies = Math.floor(total * 0.3); 
+      const companies = Math.floor(total * 0.3);
       setStats({ total, platforms, companies });
     }).catch(console.error);
 
@@ -190,8 +189,8 @@ export default function LandingPage({ onStartSearch }) {
             <span className="badge">✓ API pública</span>
             <span className="badge">✓ Sem anúncios</span>
           </div>
-          <button className="btn-primary-header" onClick={onStartSearch} style={{ marginTop: '24px' }}>
-            Começar a explorar →
+          <button className="btn-primary-header" onClick={onGetPremium} style={{ marginTop: '24px' }}>
+            Obter Premium (RAG + Email) →
           </button>
         </div>
       </section>
