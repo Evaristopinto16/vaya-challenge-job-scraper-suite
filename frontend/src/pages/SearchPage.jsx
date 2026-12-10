@@ -24,16 +24,38 @@ useEffect(() => {
   const API_URL = import.meta.env.VITE_API_URL || '';
 
   fetch(`${API_URL}/geo`, { cache: 'no-store' })
-    .then(res => {
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    })
+    .then(res => res.json())
     .then(data => {
-      console.log('[geo] resposta do backend:', data);
-      if (data.city) {
-        setGeoLocation(data.city);
-        setFilters(prev => ({ ...prev, location: data.city }));
-      }
+      if (!data.city) return;
+
+      // 1. Tenta filtrar pela cidade
+      fetch(`${API_URL}/jobs?location=${encodeURIComponent(data.city)}&limit=1`)
+        .then(r => r.json())
+        .then(res => {
+          if (res.pagination.total > 0) {
+            // Há vagas na cidade → aplica o filtro
+            setGeoLocation(data.city);
+            setFilters(prev => ({ ...prev, location: data.city }));
+          } else if (data.country) {
+            // Não há vagas na cidade → tenta o país
+            fetch(`${API_URL}/jobs?location=${encodeURIComponent(data.country)}&limit=1`)
+              .then(r => r.json())
+              .then(res2 => {
+                if (res2.pagination.total > 0) {
+                  setGeoLocation(data.country);
+                  setFilters(prev => ({ ...prev, location: data.country }));
+                } else {
+                  // Não há vagas no país → mostra todas
+                  setGeoLocation(null);
+                  setFilters(prev => {
+                    const newFilters = { ...prev };
+                    delete newFilters.location;
+                    return newFilters;
+                  });
+                }
+              });
+          }
+        });
     })
     .catch(err => console.error('[geo] erro:', err));
 }, []);
