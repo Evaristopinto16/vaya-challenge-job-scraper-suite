@@ -20,18 +20,11 @@ export default function SearchPage() {
     setPage(1);
   };
 
- useEffect(() => {
+useEffect(() => {
   const API_URL = import.meta.env.VITE_API_URL || '';
 
-  fetch('https://api.ipify.org?format=json')
-    .then(res => res.json())
-    .then(ipData => {
-      console.log('[geo] IP público:', ipData.ip);
-      // Adiciona cache: 'no-store' para evitar o 304
-      return fetch(`${API_URL}/geo?ip=${ipData.ip}`, { cache: 'no-store' });
-    })
+  fetch(`${API_URL}/geo`, { cache: 'no-store' })
     .then(res => {
-      // Se não for 200, lança erro antes de tentar o json()
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return res.json();
     })
@@ -44,6 +37,7 @@ export default function SearchPage() {
     })
     .catch(err => console.error('[geo] erro:', err));
 }, []);
+  
     useEffect(() => {
     setLoading(true);
     setError(null);
