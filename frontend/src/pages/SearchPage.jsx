@@ -4,63 +4,36 @@ import JobDetail from '../components/JobDetail.jsx';
 import Pagination from '../components/Pagination.jsx';
 import { fetchJobs } from '../api.js';
 
-export default function SearchPage() {
+export default function SearchPage({ initialLocation }) {
   const [jobs, setJobs] = useState([]);
   const [selectedJob, setSelectedJob] = useState(null);
   const [pagination, setPagination] = useState(null);
-  const [filters, setFilters] = useState({});
+  const [filters, setFilters] = useState(initialLocation ? { location: initialLocation } : {});
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [geoLocation, setGeoLocation] = useState(null); // Novo estado
+  const [geoLocation, setGeoLocation] = useState(initialLocation || null);
   const limit = 20;
 
-  const handleQuickFilter = (key, value) => {
-    setFilters(prev => ({ ...prev, [key]: value }));
-    setPage(1);
-  };
+  // Geo-IP só corre se não houver localização vinda do mapa
+  useEffect(() => {
+    if (initialLocation) return;
+    const API_URL = import.meta.env.VITE_API_URL || '';
+    fetch(`${API_URL}/geo`, { cache: 'no-store' })
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then(data => {
+        if (data.city) {
+          setGeoLocation(data.city);
+          setFilters(prev => ({ ...prev, location: data.city }));
+        }
+      })
+      .catch(err => console.error('[geo] erro:', err));
+  }, [initialLocation]);
 
-useEffect(() => {
-  const API_URL = import.meta.env.VITE_API_URL || '';
-
-  fetch(`${API_URL}/geo`, { cache: 'no-store' })
-    .then(res => res.json())
-    .then(data => {
-      if (!data.city) return;
-
-      // 1. Tenta filtrar pela cidade
-      fetch(`${API_URL}/jobs?location=${encodeURIComponent(data.city)}&limit=1`)
-        .then(r => r.json())
-        .then(res => {
-          if (res.pagination.total > 0) {
-            // Há vagas na cidade → aplica o filtro
-            setGeoLocation(data.city);
-            setFilters(prev => ({ ...prev, location: data.city }));
-          } else if (data.country) {
-            // Não há vagas na cidade → tenta o país
-            fetch(`${API_URL}/jobs?location=${encodeURIComponent(data.country)}&limit=1`)
-              .then(r => r.json())
-              .then(res2 => {
-                if (res2.pagination.total > 0) {
-                  setGeoLocation(data.country);
-                  setFilters(prev => ({ ...prev, location: data.country }));
-                } else {
-                  // Não há vagas no país → mostra todas
-                  setGeoLocation(null);
-                  setFilters(prev => {
-                    const newFilters = { ...prev };
-                    delete newFilters.location;
-                    return newFilters;
-                  });
-                }
-              });
-          }
-        });
-    })
-    .catch(err => console.error('[geo] erro:', err));
-}, []);
-  
-    useEffect(() => {
+  useEffect(() => {
     setLoading(true);
     setError(null);
     fetchJobs({ ...filters, page, limit })
@@ -76,43 +49,44 @@ useEffect(() => {
       .finally(() => setLoading(false));
   }, [filters, page]);
 
+  const handleQuickFilter = (key, value) => {
+    setFilters(prev => ({ ...prev, [key]: value }));
+    setPage(1);
+  };
+
+  const clearGeoFilter = () => {
+    setGeoLocation(null);
+    setFilters(prev => {
+      const newFilters = { ...prev };
+      delete newFilters.location;
+      return newFilters;
+    });
+  };
+
   return (
     <div className="search-layout">
       <div className="search-sidebar">
         <div className="sidebar-filters">
-          <input 
-            type="text" 
-            placeholder="Palavra-chave, empresa..." 
-            onChange={(e) => handleQuickFilter('q', e.target.value)}
-          />
+          <input type="text" placeholder="Palavra-chave, empresa..." onChange={(e) => handleQuickFilter('q', e.target.value)} />
           <div className="filter-pills">
             <button onClick={() => handleQuickFilter('status', 'open')}>🔥 Abertas</button>
             <button onClick={() => handleQuickFilter('platform', 'greenhouse')}>Greenhouse</button>
-            <button onClick={() => handleQuickFilter('platform', 'jobs-wordpress-net')}>WordPress</button>
+            <button onClick={() => handleQuickFilter('platform', 'sepe')}>SEPE</button>
           </div>
         </div>
 
         <div className="list-header">
-  <span>{pagination ? `${pagination.total} vagas` : '...'}</span>
-  {geoLocation && (
-    <span className="geo-badge">
-      📍 Perto de: {geoLocation}
-      <button onClick={() => {
-        setGeoLocation(null);
-        setFilters((prev) => {
-          const newFilters = { ...prev };
-          delete newFilters.location;
-          return newFilters;
-        });
-      }}>✕</button>
-    </span>
-  )}
-</div>
+          <span>{pagination ? `${pagination.total} vagas` : '...'}</span>
+          {geoLocation && (
+            <span className="geo-badge">
+              📍 Perto de: {geoLocation}
+              <button onClick={clearGeoFilter}>✕</button>
+            </span>
+          )}
+        </div>
 
         {loading ? (
-          <div className="skeleton-list">
-            {[...Array(6)].map((_, i) => <div key={i} className="skeleton-item" />)}
-          </div>
+          <div className="skeleton-list">{[...Array(6)].map((_, i) => <div key={i} className="skeleton-item" />)}</div>
         ) : error ? (
           <div className="empty-detail" style={{ padding: '20px' }}>
             <p style={{ color: 'var(--highlight)' }}>{error}</p>

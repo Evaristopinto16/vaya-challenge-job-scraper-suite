@@ -11,6 +11,7 @@ export default function App() {
   const [totalJobs, setTotalJobs] = useState(null);
   const [lang, setLang] = useState('PT');
   const [showRegister, setShowRegister] = useState(false);
+  const [searchLocation, setSearchLocation] = useState(null);
 
   useEffect(() => {
     fetchStats().then(data => {
@@ -21,7 +22,6 @@ export default function App() {
 
   return (
     <div className="app-container">
-      {/* BARRA SUPERIOR */}
       <div className="top-banner">
         <div className="top-banner-inner">
           <div className="status-badge">
@@ -35,14 +35,12 @@ export default function App() {
         </div>
       </div>
 
-      {/* HEADER PRINCIPAL */}
       <header className="topbar">
         <div className="topbar-inner">
           <div className="brand" onClick={() => setActiveTab('home')}>
             <Logo size={32} />
             <h1>ZeroCunha</h1>
           </div>
-          
           <nav className="main-nav">
             <button className={activeTab === 'home' ? 'active' : ''} onClick={() => setActiveTab('home')}>Início</button>
             <button className={activeTab === 'vagas' ? 'active' : ''} onClick={() => setActiveTab('vagas')}>Buscar Vagas</button>
@@ -50,7 +48,6 @@ export default function App() {
             <button className="nav-disabled">Empresas</button>
             <button className="nav-disabled">Preços</button>
           </nav>
-
           <div className="header-actions">
             <button className="btn-ghost" onClick={() => setShowRegister(true)}>Entrar</button>
             <button className="btn-primary-header" onClick={() => setShowRegister(true)}>Obter Premium</button>
@@ -58,19 +55,21 @@ export default function App() {
         </div>
       </header>
 
-      {/* CONTEÚDO */}
       <main className="main-content">
         {activeTab === 'home' && (
           <LandingPage 
             onStartSearch={() => setActiveTab('vagas')} 
             onGetPremium={() => setShowRegister(true)} 
+            onFilterLocation={(country) => {
+              setSearchLocation(country);
+              setActiveTab('vagas');
+            }}
           />
         )}
-        {activeTab === 'vagas' && <SearchPage />}
+        {activeTab === 'vagas' && <SearchPage initialLocation={searchLocation} />}
         {activeTab === 'docs' && <DocsPage />}
       </main>
 
-      {/* MODAL DE REGISTO */}
       {showRegister && <RegisterModal onClose={() => setShowRegister(false)} />}
     </div>
   );
