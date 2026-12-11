@@ -41,9 +41,15 @@ export default function LandingPage({ onStartSearch, onGetPremium, onFilterLocat
     // Busca as cidades com vagas para o mapa (geocodificadas automaticamente)
     const API_URL = import.meta.env.VITE_API_URL || '';
     fetch(`${API_URL}/cities`, { cache: 'no-store' })
-      .then(res => res.json())
-      .then(data => setCities(data.data || []))
-      .catch(err => console.error('[cities] erro:', err));
+  .then(res => {
+    const contentType = res.headers.get('content-type');
+    if (!contentType || !contentType.includes('application/json')) {
+      throw new Error(`Resposta não é JSON (content-type: ${contentType})`);
+    }
+    return res.json();
+  })
+  .then(data => setCities(data.data || []))
+  .catch(err => console.error('[cities] erro:', err));
   }, []);
 
   return (

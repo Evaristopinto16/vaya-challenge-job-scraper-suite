@@ -11,6 +11,7 @@ export default defineConfig({
       '/users': 'http://localhost:3000',
       '/geo': 'http://localhost:3000',          // ← NOVO
       '/recommendations': 'http://localhost:3000',
+       '/cities': 'http://localhost:3000',
     },
   },
 });

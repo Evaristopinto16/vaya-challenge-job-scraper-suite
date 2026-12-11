@@ -8,7 +8,7 @@ import healthRoutes from './routes/health.js';
 import statsRoutes from './routes/stats.js';
 import geoRoutes from './routes/geo.js';
 import recommendationsRoutes from './routes/recommendations.js';
-
+import citiesRoutes from './routes/cities.js';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 export function buildServer() {
@@ -20,6 +20,7 @@ export function buildServer() {
   app.register(statsRoutes);
   app.register(jobsRoutes, { prefix: '/jobs' });
   app.register(recommendationsRoutes, { prefix: '/recommendations' });
+  app.register(citiesRoutes, { prefix: '/cities' });
 
   // Em produção, serve o build do Vite
   if (process.env.NODE_ENV === 'production') {
