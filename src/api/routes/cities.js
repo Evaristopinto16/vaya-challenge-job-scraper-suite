@@ -1,15 +1,17 @@
 import { query } from '../../db/pool.js';
 
-// Cache em memória para não bater na API a cada pedido
-const coordsCache = new Map();
-
-/**
- * Geocodifica uma cidade usando o Nominatim (OpenStreetMap).
- * Retorna [longitude, latitude] ou null se não encontrar.
- */
 async function getCoordinates(cityName) {
-  if (coordsCache.has(cityName)) return coordsCache.get(cityName);
+  // 1. Verifica se já está na base de dados (cache persistente)
+  const cached = await query(
+    `SELECT longitude, latitude FROM city_coords WHERE city = $1`,
+    [cityName]
+  );
+  if (cached.rows.length > 0) {
+    const { longitude, latitude } = cached.rows[0];
+    return [longitude, latitude];
+  }
 
+  // 2. Se não estiver, chama o Nominatim (só uma vez por cidade)
   try {
     const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(cityName)}&format=json&limit=1`;
     const res = await fetch(url, {
@@ -20,9 +22,21 @@ async function getCoordinates(cityName) {
     const data = await res.json();
     if (data.length === 0) return null;
 
-    const coords = [parseFloat(data[0].lon), parseFloat(data[0].lat)];
-    coordsCache.set(cityName, coords);
-    return coords;
+    const lon = parseFloat(data[0].lon);
+    const lat = parseFloat(data[0].lat);
+
+    // 3. Guarda na base de dados para a próxima vez
+    await query(
+      `INSERT INTO city_coords (city, longitude, latitude)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (city) DO UPDATE SET
+         longitude = EXCLUDED.longitude,
+         latitude = EXCLUDED.latitude,
+         updated_at = now()`,
+      [cityName, lon, lat]
+    );
+
+    return [lon, lat];
   } catch (err) {
     console.error(`[cities] erro ao geocodificar "${cityName}":`, err.message);
     return null;
@@ -31,7 +45,6 @@ async function getCoordinates(cityName) {
 
 export default async function citiesRoutes(app) {
   app.get('/', async (req) => {
-    // 1. Busca as cidades com mais vagas no Neon
     const { rows } = await query(`
       SELECT location AS city, count(*)::int AS jobs
       FROM jobs
@@ -41,14 +54,13 @@ export default async function citiesRoutes(app) {
       LIMIT 15
     `);
 
-    // 2. Geocodifica cada cidade (com cache e delay para respeitar o rate limit)
     const cities = [];
     for (const row of rows) {
       const coords = await getCoordinates(row.city);
       if (coords) {
         cities.push({ city: row.city, jobs: row.jobs, coordinates: coords });
       }
-      // Delay de 1.1s para respeitar o rate limit do Nominatim (1 req/seg)
+      // Delay só se for necessário chamar o Nominatim (se já estiver em cache, não precisa)
       await new Promise(r => setTimeout(r, 1100));
     }
 
